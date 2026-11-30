@@ -58,6 +58,15 @@
                     <button id="btn-curr-USD" onclick="setDisplayCurrency('USD')" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-all">USD $</button>
                 </div>
 
+                <!-- Buton Sincronizare Cloud (Multi-Dispozitiv) -->
+                <button id="btn-cloud-sync" onclick="openCloudSyncModal()" title="Sincronizare Cloud între telefon și laptop" class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg border border-slate-200/80 dark:border-slate-700 transition-colors">
+                    <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <svg id="cloud-status-icon" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z" />
+                    </svg>
+                    <span id="cloud-status-label" class="hidden md:inline">Cloud</span>
+                </button>
+
                 <!-- Buton Curs Valutar & Setări -->
                 <button onclick="openSettingsModal()" title="Setări, Curs Valutar & Backup Date" class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg border border-slate-200/80 dark:border-slate-700 transition-colors">
                     <span id="header-fx-badge" class="tabular-nums font-semibold">1€ = 1.08$</span>
@@ -1000,6 +1009,20 @@
                 </button>
             </div>
             <div class="p-6 space-y-5">
+                <!-- Acces Rapid Sincronizare Cloud -->
+                <div class="p-3.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-bold text-indigo-900 dark:text-indigo-200 flex items-center gap-1.5">
+                            <span>Sincronizare Telefon & Laptop</span>
+                            <span id="settings-cloud-pill" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Neconectat</span>
+                        </div>
+                        <p class="text-[11px] text-indigo-700/80 dark:text-indigo-300/80 mt-0.5">Sincronizează automat portofoliul privat prin GitHub Gist.</p>
+                    </div>
+                    <button onclick="closeModal('modal-settings'); openCloudSyncModal();" class="shrink-0 px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-colors">
+                        Configurează
+                    </button>
+                </div>
+
                 <!-- Curs Valutar EUR/USD -->
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Curs Valutar de Referință (1 EUR = ? USD)</label>
@@ -1038,6 +1061,120 @@
                             Golește Tot (Start 0)
                         </button>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5B. MODAL SINCRONIZARE CLOUD (GITHUB PRIVATE GIST) -->
+    <div id="modal-cloud-sync" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg my-auto overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold leading-tight">Sincronizare Cloud Multi-Dispozitiv</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Salvare privată și automată prin GitHub Secret Gist</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-cloud-sync')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+                <!-- Status Conectare -->
+                <div id="cloud-connected-panel" class="hidden space-y-4">
+                    <div class="p-4 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                Conectat la GitHub Cloud Privat
+                            </span>
+                            <span id="cloud-last-sync-text" class="text-[11px] text-emerald-700 dark:text-emerald-400 tabular-nums"></span>
+                        </div>
+                        <div class="text-[11px] text-emerald-800/80 dark:text-emerald-300/80 flex items-center justify-between gap-2">
+                            <span>Gist privat ID: <code id="cloud-gist-id-display" class="font-mono font-semibold bg-white/70 dark:bg-slate-900/70 px-1.5 py-0.5 rounded"></code></span>
+                        </div>
+                    </div>
+
+                    <!-- Auto-sync toggle -->
+                    <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 cursor-pointer">
+                        <div>
+                            <span class="block text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">Sincronizare automată</span>
+                            <span class="block text-[11px] text-slate-500 dark:text-slate-400">Trimite automat fiecare modificare și descarcă noutățile la deschidere.</span>
+                        </div>
+                        <input id="cloud-auto-sync-connected" type="checkbox" onchange="toggleCloudAutoSync(this.checked)" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 shrink-0">
+                    </label>
+
+                    <!-- Acțiuni Sincronizare -->
+                    <div class="space-y-2.5">
+                        <button onclick="smartCloudSync(false)" class="w-full py-2.5 px-4 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+                            Sincronizează Acum (Automat)
+                        </button>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="confirmForceCloudPush()" class="py-2 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-xl transition-colors">
+                                Trimite în Cloud (Push)
+                            </button>
+                            <button onclick="confirmForceCloudPull()" class="py-2 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-xl transition-colors">
+                                Încarcă din Cloud (Pull)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <span class="text-[11px] text-slate-400">Pe alt dispozitiv introdu același token GitHub.</span>
+                        <button onclick="disconnectCloudSync()" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline shrink-0">Deconectează</button>
+                    </div>
+                </div>
+
+                <!-- Formular Configurare (când nu este conectat) -->
+                <div id="cloud-setup-panel" class="space-y-4">
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                        <p class="font-bold text-slate-800 dark:text-slate-100">Cum activezi sincronizarea în 30 de secunde:</p>
+                        <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+                            <li>
+                                Deschide link-ul de creare token pe GitHub:
+                                <a href="https://github.com/settings/tokens/new?scopes=gist&description=InvestTrack-Pro-Sync" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 dark:text-indigo-400 underline hover:text-indigo-500">Generează Token GitHub (permisiune gist) &nearr;</a>
+                            </li>
+                            <li>Alege expirarea (ex. <em>No expiration</em>), verifică să fie bifat <strong>gist</strong> și apasă <strong>Generate token</strong>.</li>
+                            <li>Copiază codul primit (începe cu <code class="font-mono">ghp_...</code>) și introdu-l mai jos atât pe laptop, cât și pe telefon.</li>
+                        </ol>
+                    </div>
+
+                    <form id="form-cloud-connect" onsubmit="connectCloudSync(event)" class="space-y-4">
+                        <div>
+                            <label for="cloud-token-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">GitHub Personal Access Token *</label>
+                            <div class="relative">
+                                <input id="cloud-token-input" type="password" required autocomplete="off" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full pl-3 pr-16 py-2.5 text-sm font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <button type="button" onclick="toggleTokenVisibility()" id="btn-toggle-token" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Arată</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="cloud-gist-id-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Gist ID (opțional — se detectează automat)</label>
+                            <input id="cloud-gist-id-input" type="text" autocomplete="off" placeholder="Lasă gol pentru detectare / creare automată" class="w-full px-3 py-2 text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 cursor-pointer">
+                            <input id="cloud-auto-sync-setup" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                            <span class="text-xs text-slate-700 dark:text-slate-300">Activează sincronizarea automată între dispozitive</span>
+                        </label>
+
+                        <button id="btn-cloud-connect-submit" type="submit" class="w-full py-2.5 px-4 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-colors">
+                            Conectează & Sincronizează
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Notă Confidențialitate -->
+                <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/50 text-[11px] text-amber-900 dark:text-amber-200 leading-relaxed">
+                    <strong>Confidențialitate:</strong> Datele portofoliului sunt salvate într-un <strong>Secret Gist privat</strong> din contul tău GitHub (nu apar în repository-ul public). Token-ul rămâne salvat exclusiv local în browserul fiecărui dispozitiv și nu este inclus în exporturile JSON.
                 </div>
             </div>
         </div>
@@ -1091,6 +1228,20 @@
          * 1. CONFIGURARE & STARE INIȚIALĂ
          * ============================================================================ */
         const STORAGE_KEY = 'investTrackPro_v1';
+        const SYNC_STORAGE_KEY = 'investTrackPro_sync_v1';
+        const CLOUD_GIST_FILENAME = 'investtrack-pro-data.json';
+        const CLOUD_GIST_DESCRIPTION = 'InvestTrack Pro — Cloud Sync (Private)';
+
+        let syncConfig = {
+            token: '',
+            gistId: '',
+            autoSync: true,
+            lastSyncAt: null
+        };
+        let syncStatus = 'disconnected'; // 'disconnected' | 'synced' | 'syncing' | 'error'
+        let cloudPushTimer = null;
+        let isSyncInProgress = false;
+        let lastCloudCheckAt = 0;
 
         const ACCOUNT_COLOR_STYLES = {
             slate:   { badge: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900', pill: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' },
@@ -1122,6 +1273,10 @@
 
         // Starea globală a aplicației
         let state = {
+            meta: {
+                updatedAt: '1970-01-01T00:00:00.000Z',
+                isDemoDefault: true
+            },
             settings: {
                 eurToUsd: 1.08,
                 displayCurrency: 'EUR',
@@ -1142,6 +1297,10 @@
         function createDemoData() {
             const yr = new Date().getFullYear();
             return {
+                meta: {
+                    updatedAt: '1970-01-01T00:00:00.000Z',
+                    isDemoDefault: true
+                },
                 settings: {
                     eurToUsd: 1.08,
                     displayCurrency: 'EUR',
@@ -1372,7 +1531,18 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.positions) && Array.isArray(parsed.sales) && Array.isArray(parsed.cashTransactions)) {
+                        const inferredIsDemo = parsed.meta && typeof parsed.meta.isDemoDefault === 'boolean'
+                            ? parsed.meta.isDemoDefault
+                            : false;
+                        const inferredUpdatedAt = parsed.meta && parsed.meta.updatedAt
+                            ? parsed.meta.updatedAt
+                            : (inferredIsDemo ? '1970-01-01T00:00:00.000Z' : new Date().toISOString());
+
                         state = {
+                            meta: {
+                                updatedAt: inferredUpdatedAt,
+                                isDemoDefault: inferredIsDemo
+                            },
                             settings: Object.assign({ eurToUsd: 1.08, displayCurrency: 'EUR', theme: 'light', demoBannerDismissed: true }, parsed.settings || {}),
                             accounts: Array.isArray(parsed.accounts) && parsed.accounts.length > 0 ? parsed.accounts : createDefaultAccounts(),
                             positions: parsed.positions,
@@ -1387,14 +1557,23 @@
             } catch (e) {
                 console.error('Eroare la citirea datelor din localStorage:', e);
             }
-            // Prima rulare: încărcăm date demonstrative
+            // Prima rulare: încărcăm date demonstrative fără să le marcăm ca date reale noi
             state = createDemoData();
-            saveState();
+            saveState(true, false);
         }
 
-        function saveState() {
+        function saveState(skipCloudPush = false, markRealData = true) {
             try {
+                if (!state.meta) state.meta = { updatedAt: '1970-01-01T00:00:00.000Z', isDemoDefault: false };
+                if (markRealData) {
+                    state.meta.updatedAt = new Date().toISOString();
+                    state.meta.isDemoDefault = false;
+                }
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+                if (!skipCloudPush && syncConfig.token && syncConfig.gistId && syncConfig.autoSync) {
+                    scheduleCloudPush();
+                }
             } catch (e) {
                 showToast('Eroare la salvarea datelor în browser.', 'error');
             }
@@ -4055,7 +4234,16 @@
         }
 
         function exportDataJSON() {
-            const dataStr = JSON.stringify(state, null, 2);
+            const exportPayload = {
+                meta: state.meta || { updatedAt: new Date().toISOString(), isDemoDefault: false },
+                settings: state.settings,
+                accounts: state.accounts,
+                positions: state.positions,
+                sales: state.sales,
+                cashTransactions: state.cashTransactions,
+                incomeTransactions: state.incomeTransactions || []
+            };
+            const dataStr = JSON.stringify(exportPayload, null, 2);
             const blob = new Blob([dataStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -4077,6 +4265,10 @@
                         throw new Error('Format JSON invalid');
                     }
                     state = {
+                        meta: {
+                            updatedAt: new Date().toISOString(),
+                            isDemoDefault: false
+                        },
                         settings: Object.assign({ eurToUsd: 1.08, displayCurrency: 'EUR', theme: state.settings.theme, demoBannerDismissed: true }, parsed.settings || {}),
                         accounts: Array.isArray(parsed.accounts) && parsed.accounts.length > 0 ? parsed.accounts : createDefaultAccounts(),
                         positions: parsed.positions,
@@ -4096,6 +4288,458 @@
                 event.target.value = '';
             };
             reader.readAsText(file);
+        }
+
+        /* ============================================================================
+         * 6B. SINCRONIZARE CLOUD (GITHUB SECRET GIST)
+         * ============================================================================ */
+        function loadSyncConfig() {
+            try {
+                const raw = localStorage.getItem(SYNC_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    syncConfig = Object.assign({ token: '', gistId: '', autoSync: true, lastSyncAt: null }, parsed || {});
+                    syncStatus = syncConfig.token ? 'synced' : 'disconnected';
+                }
+            } catch (e) {
+                console.error('Eroare la citirea setărilor de sincronizare:', e);
+            }
+        }
+
+        function saveSyncConfig() {
+            try {
+                localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(syncConfig));
+            } catch (e) {
+                console.error('Eroare la salvarea setărilor de sincronizare:', e);
+            }
+        }
+
+        function formatSyncTimeShort(isoStr) {
+            if (!isoStr) return '';
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return '';
+            return d.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function updateCloudSyncUI() {
+            const dot = document.getElementById('cloud-status-dot');
+            const label = document.getElementById('cloud-status-label');
+            const settingsPill = document.getElementById('settings-cloud-pill');
+            const connectedPanel = document.getElementById('cloud-connected-panel');
+            const setupPanel = document.getElementById('cloud-setup-panel');
+
+            const isConnected = !!syncConfig.token;
+
+            if (dot && label) {
+                if (!isConnected) {
+                    dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                    label.textContent = 'Cloud';
+                } else if (syncStatus === 'syncing') {
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+                    label.textContent = 'Sincronizare...';
+                } else if (syncStatus === 'error') {
+                    dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                    label.textContent = 'Eroare Sync';
+                } else {
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                    const t = formatSyncTimeShort(syncConfig.lastSyncAt);
+                    label.textContent = t ? `Cloud ${t}` : 'Sincronizat';
+                }
+            }
+
+            if (settingsPill) {
+                if (isConnected) {
+                    settingsPill.textContent = 'Activ';
+                    settingsPill.className = 'px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 dark:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300';
+                } else {
+                    settingsPill.textContent = 'Neconectat';
+                    settingsPill.className = 'px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                }
+            }
+
+            if (connectedPanel && setupPanel) {
+                if (isConnected) {
+                    connectedPanel.classList.remove('hidden');
+                    setupPanel.classList.add('hidden');
+                    const gistEl = document.getElementById('cloud-gist-id-display');
+                    if (gistEl) gistEl.textContent = syncConfig.gistId || 'în curs...';
+                    const lastEl = document.getElementById('cloud-last-sync-text');
+                    if (lastEl) {
+                        lastEl.textContent = syncConfig.lastSyncAt
+                            ? `Ultima sincronizare: ${formatSyncTimeShort(syncConfig.lastSyncAt)}`
+                            : 'Pregătit';
+                    }
+                    const autoCb = document.getElementById('cloud-auto-sync-connected');
+                    if (autoCb) autoCb.checked = !!syncConfig.autoSync;
+                } else {
+                    connectedPanel.classList.add('hidden');
+                    setupPanel.classList.remove('hidden');
+                }
+            }
+        }
+
+        function openCloudSyncModal() {
+            const tokenInput = document.getElementById('cloud-token-input');
+            const gistInput = document.getElementById('cloud-gist-id-input');
+            if (tokenInput && !syncConfig.token) tokenInput.value = '';
+            if (gistInput && !syncConfig.token) gistInput.value = '';
+            updateCloudSyncUI();
+            document.getElementById('modal-cloud-sync').classList.remove('hidden');
+        }
+
+        function toggleTokenVisibility() {
+            const input = document.getElementById('cloud-token-input');
+            const btn = document.getElementById('btn-toggle-token');
+            if (!input || !btn) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'Ascunde';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'Arată';
+            }
+        }
+
+        function toggleCloudAutoSync(enabled) {
+            syncConfig.autoSync = !!enabled;
+            saveSyncConfig();
+            showToast(enabled ? 'Sincronizarea automată a fost activată.' : 'Sincronizarea automată a fost oprită (poți sincroniza manual).', 'info');
+        }
+
+        function githubHeaders(token) {
+            return {
+                'Authorization': `Bearer ${token}`,
+                'Accept': 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+            };
+        }
+
+        async function findExistingCloudGist(token) {
+            const resp = await fetch(`https://api.github.com/gists?per_page=100&_t=${Date.now()}`, {
+                method: 'GET',
+                headers: githubHeaders(token)
+            });
+            if (!resp.ok) {
+                if (resp.status === 401 || resp.status === 403) {
+                    throw new Error('Token GitHub invalid sau fără permisiunea "gist".');
+                }
+                throw new Error(`Eroare GitHub (${resp.status}) la căutarea fișierului cloud.`);
+            }
+            const gists = await resp.json();
+            if (!Array.isArray(gists)) return null;
+            const found = gists.find(g => g.files && g.files[CLOUD_GIST_FILENAME]);
+            return found ? found.id : null;
+        }
+
+        async function fetchGistPayload(token, gistId) {
+            const resp = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}?_t=${Date.now()}`, {
+                method: 'GET',
+                headers: githubHeaders(token)
+            });
+            if (!resp.ok) {
+                if (resp.status === 404) throw new Error('Gist-ul cloud nu a fost găsit (verifică ID-ul sau token-ul).');
+                if (resp.status === 401 || resp.status === 403) throw new Error('Token GitHub invalid sau expirat.');
+                throw new Error(`Eroare GitHub (${resp.status}) la citirea datelor.`);
+            }
+            const gist = await resp.json();
+            const fileObj = gist.files && gist.files[CLOUD_GIST_FILENAME];
+            if (!fileObj) {
+                throw new Error('Fișierul de portofoliu lipsește din acest Gist.');
+            }
+            let contentStr = fileObj.content;
+            if (fileObj.truncated && fileObj.raw_url) {
+                const rawResp = await fetch(fileObj.raw_url);
+                contentStr = await rawResp.text();
+            }
+            const parsed = JSON.parse(contentStr);
+            if (!parsed || !Array.isArray(parsed.positions) || !Array.isArray(parsed.sales) || !Array.isArray(parsed.cashTransactions)) {
+                throw new Error('Datele din cloud au un format neașteptat.');
+            }
+            return parsed;
+        }
+
+        function buildCleanCloudPayload() {
+            return {
+                meta: {
+                    updatedAt: (state.meta && state.meta.updatedAt) || new Date().toISOString(),
+                    isDemoDefault: false
+                },
+                settings: state.settings,
+                accounts: state.accounts,
+                positions: state.positions,
+                sales: state.sales,
+                cashTransactions: state.cashTransactions,
+                incomeTransactions: state.incomeTransactions || []
+            };
+        }
+
+        function applyCloudState(parsed) {
+            const localTheme = state.settings.theme;
+            state = {
+                meta: {
+                    updatedAt: (parsed.meta && parsed.meta.updatedAt) || new Date().toISOString(),
+                    isDemoDefault: false
+                },
+                settings: Object.assign({ eurToUsd: 1.08, displayCurrency: 'EUR', theme: localTheme, demoBannerDismissed: true }, parsed.settings || {}),
+                accounts: Array.isArray(parsed.accounts) && parsed.accounts.length > 0 ? parsed.accounts : createDefaultAccounts(),
+                positions: parsed.positions,
+                sales: parsed.sales,
+                cashTransactions: parsed.cashTransactions,
+                incomeTransactions: Array.isArray(parsed.incomeTransactions) ? parsed.incomeTransactions : []
+            };
+            ensureAccountsIntegrity();
+            saveState(true, false);
+            applyTheme();
+            renderAll();
+        }
+
+        async function pushToCloud(silent = false) {
+            if (!syncConfig.token) return false;
+            if (isSyncInProgress) return false;
+            isSyncInProgress = true;
+            syncStatus = 'syncing';
+            updateCloudSyncUI();
+
+            try {
+                if (!state.meta || state.meta.isDemoDefault) {
+                    state.meta = { updatedAt: new Date().toISOString(), isDemoDefault: false };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                }
+                const payload = buildCleanCloudPayload();
+                const body = {
+                    description: CLOUD_GIST_DESCRIPTION,
+                    files: {
+                        [CLOUD_GIST_FILENAME]: {
+                            content: JSON.stringify(payload, null, 2)
+                        }
+                    }
+                };
+
+                let resp;
+                if (syncConfig.gistId) {
+                    resp = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncConfig.gistId)}`, {
+                        method: 'PATCH',
+                        headers: githubHeaders(syncConfig.token),
+                        body: JSON.stringify(body)
+                    });
+                } else {
+                    body.public = false;
+                    resp = await fetch('https://api.github.com/gists', {
+                        method: 'POST',
+                        headers: githubHeaders(syncConfig.token),
+                        body: JSON.stringify(body)
+                    });
+                }
+
+                if (!resp.ok) {
+                    if (resp.status === 401 || resp.status === 403) {
+                        throw new Error('Token GitHub invalid sau fără permisiunea "gist".');
+                    }
+                    throw new Error(`Nu s-a putut salva în cloud (cod ${resp.status}).`);
+                }
+
+                const data = await resp.json();
+                if (data && data.id) syncConfig.gistId = data.id;
+                syncConfig.lastSyncAt = new Date().toISOString();
+                syncStatus = 'synced';
+                saveSyncConfig();
+                updateCloudSyncUI();
+                if (!silent) showToast('Datele au fost trimise și salvate în Cloud!', 'success');
+                return true;
+            } catch (err) {
+                syncStatus = 'error';
+                updateCloudSyncUI();
+                if (!silent) showToast(err.message || 'Eroare la sincronizarea cu Cloud.', 'error');
+                return false;
+            } finally {
+                isSyncInProgress = false;
+            }
+        }
+
+        async function pullFromCloud(forceOverwrite = false, silent = false) {
+            if (!syncConfig.token || !syncConfig.gistId) return false;
+            if (isSyncInProgress) return false;
+            isSyncInProgress = true;
+            syncStatus = 'syncing';
+            updateCloudSyncUI();
+
+            try {
+                const cloudData = await fetchGistPayload(syncConfig.token, syncConfig.gistId);
+                const cloudTime = Date.parse((cloudData.meta && cloudData.meta.updatedAt) || '') || 0;
+                const localIsDemo = !!(state.meta && state.meta.isDemoDefault);
+                const localTime = localIsDemo ? 0 : (Date.parse((state.meta && state.meta.updatedAt) || '') || 0);
+
+                lastCloudCheckAt = Date.now();
+                syncConfig.lastSyncAt = new Date().toISOString();
+                syncStatus = 'synced';
+                saveSyncConfig();
+
+                if (forceOverwrite || localIsDemo || cloudTime > localTime) {
+                    applyCloudState(cloudData);
+                    updateCloudSyncUI();
+                    showToast('Portofoliul a fost actualizat automat din Cloud!', 'success');
+                    return true;
+                }
+
+                updateCloudSyncUI();
+                if (!silent) showToast('Dispozitivul are deja cea mai nouă versiune.', 'info');
+                return false;
+            } catch (err) {
+                syncStatus = 'error';
+                updateCloudSyncUI();
+                if (!silent) showToast(err.message || 'Eroare la descărcarea din Cloud.', 'error');
+                return false;
+            } finally {
+                isSyncInProgress = false;
+            }
+        }
+
+        async function smartCloudSync(silent = false) {
+            if (!syncConfig.token) return;
+            if (isSyncInProgress) return;
+            isSyncInProgress = true;
+            syncStatus = 'syncing';
+            updateCloudSyncUI();
+
+            try {
+                if (!syncConfig.gistId) {
+                    const existingId = await findExistingCloudGist(syncConfig.token);
+                    if (existingId) {
+                        syncConfig.gistId = existingId;
+                        saveSyncConfig();
+                    }
+                }
+
+                // Dacă nu există încă niciun Gist în cont, creăm unul nou cu datele curente
+                if (!syncConfig.gistId) {
+                    isSyncInProgress = false;
+                    await pushToCloud(silent);
+                    return;
+                }
+
+                const cloudData = await fetchGistPayload(syncConfig.token, syncConfig.gistId);
+                const cloudTime = Date.parse((cloudData.meta && cloudData.meta.updatedAt) || '') || 0;
+                const localIsDemo = !!(state.meta && state.meta.isDemoDefault);
+                const localTime = localIsDemo ? 0 : (Date.parse((state.meta && state.meta.updatedAt) || '') || 0);
+
+                lastCloudCheckAt = Date.now();
+
+                if (localIsDemo || cloudTime > localTime) {
+                    applyCloudState(cloudData);
+                    syncConfig.lastSyncAt = new Date().toISOString();
+                    syncStatus = 'synced';
+                    saveSyncConfig();
+                    updateCloudSyncUI();
+                    showToast('Portofoliul a fost descărcat din Cloud!', 'success');
+                } else if (localTime > cloudTime) {
+                    isSyncInProgress = false;
+                    await pushToCloud(silent);
+                } else {
+                    syncConfig.lastSyncAt = new Date().toISOString();
+                    syncStatus = 'synced';
+                    saveSyncConfig();
+                    updateCloudSyncUI();
+                    if (!silent) showToast('Portofoliul este deja sincronizat la zi.', 'success');
+                }
+            } catch (err) {
+                syncStatus = 'error';
+                updateCloudSyncUI();
+                if (!silent) showToast(err.message || 'Eroare la sincronizarea cu GitHub.', 'error');
+            } finally {
+                isSyncInProgress = false;
+            }
+        }
+
+        function scheduleCloudPush() {
+            if (cloudPushTimer) clearTimeout(cloudPushTimer);
+            syncStatus = 'syncing';
+            updateCloudSyncUI();
+            cloudPushTimer = setTimeout(() => {
+                cloudPushTimer = null;
+                pushToCloud(true);
+            }, 1400);
+        }
+
+        async function connectCloudSync(event) {
+            event.preventDefault();
+            const token = (document.getElementById('cloud-token-input').value || '').trim();
+            const manualGistId = (document.getElementById('cloud-gist-id-input').value || '').trim();
+            const autoSync = document.getElementById('cloud-auto-sync-setup').checked;
+
+            if (!token) {
+                showToast('Introdu token-ul personal de pe GitHub.', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('btn-cloud-connect-submit');
+            const origLabel = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Se conectează la GitHub...';
+
+            try {
+                let gistId = manualGistId;
+                if (!gistId) {
+                    gistId = await findExistingCloudGist(token) || '';
+                } else {
+                    // Validăm rapid accesul la Gist-ul specificat
+                    await fetchGistPayload(token, gistId);
+                }
+
+                syncConfig = {
+                    token,
+                    gistId,
+                    autoSync,
+                    lastSyncAt: null
+                };
+                saveSyncConfig();
+
+                await smartCloudSync(false);
+                updateCloudSyncUI();
+            } catch (err) {
+                syncConfig.token = '';
+                syncConfig.gistId = '';
+                syncStatus = 'disconnected';
+                saveSyncConfig();
+                updateCloudSyncUI();
+                showToast(err.message || 'Conectarea la GitHub a eșuat.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = origLabel;
+            }
+        }
+
+        function confirmForceCloudPush() {
+            openConfirmModal(
+                'Suprascrii Cloud-ul cu datele de pe acest dispozitiv?',
+                'Versiunea din GitHub Cloud va fi înlocuită cu portofoliul aflat acum pe acest dispozitiv.',
+                () => pushToCloud(false),
+                { confirmLabel: 'Trimite în Cloud' }
+            );
+        }
+
+        function confirmForceCloudPull() {
+            openConfirmModal(
+                'Încarci datele din Cloud pe acest dispozitiv?',
+                'Datele locale de pe acest dispozitiv vor fi înlocuite cu versiunea salvată în GitHub Cloud.',
+                () => pullFromCloud(true, false),
+                { confirmLabel: 'Încarcă din Cloud' }
+            );
+        }
+
+        function disconnectCloudSync() {
+            openConfirmModal(
+                'Deconectezi acest dispozitiv de la Cloud?',
+                'Datele tale locale și fișierul privat din GitHub rămân intacte, dar modificările viitoare nu se vor mai sincroniza automat de pe acest dispozitiv.',
+                () => {
+                    if (cloudPushTimer) clearTimeout(cloudPushTimer);
+                    syncConfig = { token: '', gistId: '', autoSync: true, lastSyncAt: null };
+                    syncStatus = 'disconnected';
+                    localStorage.removeItem(SYNC_STORAGE_KEY);
+                    updateCloudSyncUI();
+                    showToast('Dispozitivul a fost deconectat de la sincronizarea Cloud.', 'info');
+                },
+                { confirmLabel: 'Deconectează' }
+            );
         }
 
         function exportPortfolioCSV() {
@@ -4250,13 +4894,26 @@
          * ============================================================================ */
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
+            loadSyncConfig();
             applyTheme();
             switchTab('dashboard');
+            updateCloudSyncUI();
+            if (syncConfig.token && syncConfig.autoSync) {
+                smartCloudSync(true);
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && syncConfig.token && syncConfig.gistId && syncConfig.autoSync) {
+                if (Date.now() - lastCloudCheckAt > 15000) {
+                    pullFromCloud(false, true);
+                }
+            }
         });
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                ['modal-account', 'modal-position', 'modal-sale', 'modal-details', 'modal-cash', 'modal-income', 'modal-settings', 'modal-confirm'].forEach(closeModal);
+                ['modal-account', 'modal-position', 'modal-sale', 'modal-details', 'modal-cash', 'modal-income', 'modal-settings', 'modal-cloud-sync', 'modal-confirm'].forEach(closeModal);
             }
         });
     </script>
